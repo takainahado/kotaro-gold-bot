@@ -1,0 +1,32 @@
+name: Kotaro Gold Analyst Auto Post
+
+on:
+  schedule:
+    # JST = UTC + 9
+    - cron: '0 22 * * *'   # JST 07:00 - 朝の速報
+    - cron: '0 3 * * *'    # JST 12:00 - 昼のニュース解説
+    - cron: '0 11 * * *'   # JST 20:00 - 夕方の振り返り
+  workflow_dispatch:       # 手動実行も可能
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install tweepy tradingview-ta
+
+      - name: Post to X
+        env:
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+        run: python post.py
